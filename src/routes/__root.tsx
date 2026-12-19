@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useLocation,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -11,6 +12,7 @@ import {
 import { type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { SiteHeader, SiteFooter } from "@/components/site/layout";
+import { WorkspaceYearsProvider } from "@/components/tax-office/workspace-years-provider";
 
 function NotFoundComponent() {
   return (
@@ -111,13 +113,18 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { pathname } = useLocation();
+  // The admin workspace renders standalone — no public site chrome.
+  const isWorkspace = pathname.startsWith("/admin");
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <SiteHeader />
-      <Outlet />
-      <SiteFooter />
+      <WorkspaceYearsProvider>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        {!isWorkspace && <SiteHeader />}
+        <Outlet />
+        {!isWorkspace && <SiteFooter />}
+      </WorkspaceYearsProvider>
     </QueryClientProvider>
   );
 }

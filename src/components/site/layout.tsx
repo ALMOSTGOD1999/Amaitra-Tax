@@ -3,6 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import {
   Menu,
   X,
+  LogIn,
   Phone,
   MapPin,
   ArrowUpRight,
@@ -60,11 +61,19 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <Button variant="corporate" asChild className="header-consultation">
-          <Link to="/contact">
-            Let’s talk <ArrowUpRight />
-          </Link>
-        </Button>
+        <div className="header-consultation flex shrink-0 items-center gap-3">
+          <Button variant="corporate" asChild>
+            <Link to="/contact">
+              Let’s talk <ArrowUpRight />
+            </Link>
+          </Button>
+          <Button variant="ghost" asChild className="corporate-button">
+            <Link to="/login">
+              <LogIn aria-hidden="true" />
+              Login
+            </Link>
+          </Button>
+        </div>
         <Button
           variant="ghost"
           size="icon"
@@ -88,6 +97,9 @@ export function SiteHeader() {
               {n.label}
             </Link>
           ))}
+          <Link to="/login" onClick={() => setOpen(false)}>
+            Login
+          </Link>
         </nav>
       )}
     </header>

@@ -14,10 +14,14 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FutureDreamsRouteImport } from './routes/future-dreams'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as NeelkanthCapitalRouteImport } from './routes/neelkanth-capital'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as TeamRouteImport } from './routes/team'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminUploadsRouteImport } from './routes/admin.uploads'
+import { Route as AdminEmployeesEmployeeIdRouteImport } from './routes/admin.employees.$employeeId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -44,6 +48,11 @@ const FutureDreamsRoute = FutureDreamsRouteImport.update({
   path: '/future-dreams',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NeelkanthCapitalRoute = NeelkanthCapitalRouteImport.update({
   id: '/neelkanth-capital',
   path: '/neelkanth-capital',
@@ -64,6 +73,22 @@ const TeamRoute = TeamRouteImport.update({
   path: '/team',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminUploadsRoute = AdminUploadsRouteImport.update({
+  id: '/admin/uploads',
+  path: '/admin/uploads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminEmployeesEmployeeIdRoute =
+  AdminEmployeesEmployeeIdRouteImport.update({
+    id: '/admin/employees/$employeeId',
+    path: '/admin/employees/$employeeId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -71,10 +96,14 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/future-dreams': typeof FutureDreamsRoute
+  '/login': typeof LoginRoute
   '/neelkanth-capital': typeof NeelkanthCapitalRoute
   '/resources': typeof ResourcesRoute
   '/services': typeof ServicesRoute
   '/team': typeof TeamRoute
+  '/admin/uploads': typeof AdminUploadsRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/employees/$employeeId': typeof AdminEmployeesEmployeeIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -82,10 +111,14 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/future-dreams': typeof FutureDreamsRoute
+  '/login': typeof LoginRoute
   '/neelkanth-capital': typeof NeelkanthCapitalRoute
   '/resources': typeof ResourcesRoute
   '/services': typeof ServicesRoute
   '/team': typeof TeamRoute
+  '/admin/uploads': typeof AdminUploadsRoute
+  '/admin': typeof AdminIndexRoute
+  '/admin/employees/$employeeId': typeof AdminEmployeesEmployeeIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -94,10 +127,14 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/future-dreams': typeof FutureDreamsRoute
+  '/login': typeof LoginRoute
   '/neelkanth-capital': typeof NeelkanthCapitalRoute
   '/resources': typeof ResourcesRoute
   '/services': typeof ServicesRoute
   '/team': typeof TeamRoute
+  '/admin/uploads': typeof AdminUploadsRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/employees/$employeeId': typeof AdminEmployeesEmployeeIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -107,10 +144,14 @@ export interface FileRouteTypes {
     | '/contact'
     | '/faq'
     | '/future-dreams'
+    | '/login'
     | '/neelkanth-capital'
     | '/resources'
     | '/services'
     | '/team'
+    | '/admin/uploads'
+    | '/admin/'
+    | '/admin/employees/$employeeId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -118,10 +159,14 @@ export interface FileRouteTypes {
     | '/contact'
     | '/faq'
     | '/future-dreams'
+    | '/login'
     | '/neelkanth-capital'
     | '/resources'
     | '/services'
     | '/team'
+    | '/admin/uploads'
+    | '/admin'
+    | '/admin/employees/$employeeId'
   id:
     | '__root__'
     | '/'
@@ -129,10 +174,14 @@ export interface FileRouteTypes {
     | '/contact'
     | '/faq'
     | '/future-dreams'
+    | '/login'
     | '/neelkanth-capital'
     | '/resources'
     | '/services'
     | '/team'
+    | '/admin/uploads'
+    | '/admin/'
+    | '/admin/employees/$employeeId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -141,10 +190,14 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
   FutureDreamsRoute: typeof FutureDreamsRoute
+  LoginRoute: typeof LoginRoute
   NeelkanthCapitalRoute: typeof NeelkanthCapitalRoute
   ResourcesRoute: typeof ResourcesRoute
   ServicesRoute: typeof ServicesRoute
   TeamRoute: typeof TeamRoute
+  AdminUploadsRoute: typeof AdminUploadsRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminEmployeesEmployeeIdRoute: typeof AdminEmployeesEmployeeIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -184,6 +237,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FutureDreamsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/neelkanth-capital': {
       id: '/neelkanth-capital'
       path: '/neelkanth-capital'
@@ -212,6 +272,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeamRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/uploads': {
+      id: '/admin/uploads'
+      path: '/admin/uploads'
+      fullPath: '/admin/uploads'
+      preLoaderRoute: typeof AdminUploadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/employees/$employeeId': {
+      id: '/admin/employees/$employeeId'
+      path: '/admin/employees/$employeeId'
+      fullPath: '/admin/employees/$employeeId'
+      preLoaderRoute: typeof AdminEmployeesEmployeeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -221,10 +302,14 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
   FutureDreamsRoute: FutureDreamsRoute,
+  LoginRoute: LoginRoute,
   NeelkanthCapitalRoute: NeelkanthCapitalRoute,
   ResourcesRoute: ResourcesRoute,
   ServicesRoute: ServicesRoute,
   TeamRoute: TeamRoute,
+  AdminUploadsRoute: AdminUploadsRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminEmployeesEmployeeIdRoute: AdminEmployeesEmployeeIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
