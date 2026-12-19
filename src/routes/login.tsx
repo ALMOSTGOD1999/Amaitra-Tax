@@ -11,12 +11,13 @@ import { pageHead } from "@/lib/site";
 export const Route = createFileRoute("/login")({
   beforeLoad: async () => {
     const session = await getSessionFn();
-    if (session) throw redirect({ to: "/admin" });
+    if (session?.role === "admin") throw redirect({ to: "/admin" });
+    if (session?.role === "employee") throw redirect({ to: "/employee" });
   },
   head: () =>
     pageHead(
-      "Login | Admin workspace",
-      "Sign in to the admin workspace for Arindam Maitra Tax Consultancy.",
+      "Login | Staff workspace",
+      "Sign in to the staff workspace for Arindam Maitra Tax Consultancy.",
     ),
   component: LoginPage,
 });
@@ -39,7 +40,7 @@ function LoginPage() {
         setError(result.error);
         return;
       }
-      await router.navigate({ to: "/admin" });
+      await router.navigate({ to: result.role === "admin" ? "/admin" : "/employee" });
     } catch {
       setError("Invalid login ID or password.");
     } finally {
@@ -51,7 +52,7 @@ function LoginPage() {
     <main className="section">
       <div className="wrap">
         <div className="mx-auto w-full max-w-md border border-border bg-card p-8 shadow-sm">
-          <div className="eyebrow">Admin workspace</div>
+          <div className="eyebrow">Staff workspace</div>
           <h1 className="section-heading mt-4 text-3xl">Login</h1>
           <p className="section-intro text-sm">
             Sign in to manage client records and daily work files.

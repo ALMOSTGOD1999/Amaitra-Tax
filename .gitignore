@@ -14,6 +14,7 @@ dist/
 .env.*
 
 # Misc
+.data/
 *.local
 .DS_Store
 Thumbs.db

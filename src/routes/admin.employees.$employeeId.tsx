@@ -10,7 +10,7 @@ import { getTaxEmployee, statusTone, taxClients } from "@/lib/tax-demo-data";
 export const Route = createFileRoute("/admin/employees/$employeeId")({
   beforeLoad: async () => {
     const session = await getSessionFn();
-    if (!session) throw redirect({ to: "/login" });
+    if (session?.role !== "admin") throw redirect({ to: "/login" });
   },
   head: ({ params }) => {
     const employee = getTaxEmployee(params.employeeId);

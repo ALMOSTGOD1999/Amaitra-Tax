@@ -18,6 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { WorkspaceShell } from "@/components/tax-office/workspace-shell";
+import { AssignEmployeeDialog } from "@/components/tax-office/assign-employee-dialog";
 import { FINANCIAL_YEARS, useWorkspaceYears } from "@/lib/workspace-years";
 import { getSessionFn } from "@/lib/auth";
 import { statusTone, taxClients, taxEmployees } from "@/lib/tax-demo-data";
@@ -25,7 +26,7 @@ import { statusTone, taxClients, taxEmployees } from "@/lib/tax-demo-data";
 export const Route = createFileRoute("/admin/")({
   beforeLoad: async () => {
     const session = await getSessionFn();
-    if (!session) throw redirect({ to: "/login" });
+    if (session?.role !== "admin") throw redirect({ to: "/login" });
   },
   head: () => ({
     meta: [
@@ -96,31 +97,34 @@ function Dashboard() {
             A snapshot of client work across the practice.
           </p>
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              className="flex cursor-pointer items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              aria-label={`Financial year ${financialYear}. Change financial year`}
-            >
-              <BriefcaseBusiness className="size-4 text-primary" aria-hidden="true" />
-              Financial year {financialYear}
-              <ChevronDown className="ml-1 size-3.5" aria-hidden="true" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-[180px]">
-            {FINANCIAL_YEARS.map((year) => (
-              <DropdownMenuItem
-                key={year}
-                onClick={() => setFinancialYear(year)}
-                className="justify-between"
+        <div className="flex flex-wrap items-center gap-2">
+          <AssignEmployeeDialog />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="flex cursor-pointer items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                aria-label={`Financial year ${financialYear}. Change financial year`}
               >
-                {year}
-                {year === financialYear && <Check className="size-3.5" aria-hidden="true" />}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+                <BriefcaseBusiness className="size-4 text-primary" aria-hidden="true" />
+                Financial year {financialYear}
+                <ChevronDown className="ml-1 size-3.5" aria-hidden="true" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-[180px]">
+              {FINANCIAL_YEARS.map((year) => (
+                <DropdownMenuItem
+                  key={year}
+                  onClick={() => setFinancialYear(year)}
+                  className="justify-between"
+                >
+                  {year}
+                  {year === financialYear && <Check className="size-3.5" aria-hidden="true" />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
 
       <section aria-label="Practice summary" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

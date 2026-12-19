@@ -21,6 +21,7 @@ import { Route as ServicesRouteImport } from './routes/services'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminUploadsRouteImport } from './routes/admin.uploads'
+import { Route as EmployeeIndexRouteImport } from './routes/employee.index'
 import { Route as AdminEmployeesEmployeeIdRouteImport } from './routes/admin.employees.$employeeId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -83,6 +84,11 @@ const AdminUploadsRoute = AdminUploadsRouteImport.update({
   path: '/admin/uploads',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EmployeeIndexRoute = EmployeeIndexRouteImport.update({
+  id: '/employee/',
+  path: '/employee/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminEmployeesEmployeeIdRoute =
   AdminEmployeesEmployeeIdRouteImport.update({
     id: '/admin/employees/$employeeId',
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/team': typeof TeamRoute
   '/admin/uploads': typeof AdminUploadsRoute
   '/admin/': typeof AdminIndexRoute
+  '/employee/': typeof EmployeeIndexRoute
   '/admin/employees/$employeeId': typeof AdminEmployeesEmployeeIdRoute
 }
 export interface FileRoutesByTo {
@@ -118,6 +125,7 @@ export interface FileRoutesByTo {
   '/team': typeof TeamRoute
   '/admin/uploads': typeof AdminUploadsRoute
   '/admin': typeof AdminIndexRoute
+  '/employee': typeof EmployeeIndexRoute
   '/admin/employees/$employeeId': typeof AdminEmployeesEmployeeIdRoute
 }
 export interface FileRoutesById {
@@ -134,6 +142,7 @@ export interface FileRoutesById {
   '/team': typeof TeamRoute
   '/admin/uploads': typeof AdminUploadsRoute
   '/admin/': typeof AdminIndexRoute
+  '/employee/': typeof EmployeeIndexRoute
   '/admin/employees/$employeeId': typeof AdminEmployeesEmployeeIdRoute
 }
 export interface FileRouteTypes {
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/team'
     | '/admin/uploads'
     | '/admin/'
+    | '/employee/'
     | '/admin/employees/$employeeId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/team'
     | '/admin/uploads'
     | '/admin'
+    | '/employee'
     | '/admin/employees/$employeeId'
   id:
     | '__root__'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/team'
     | '/admin/uploads'
     | '/admin/'
+    | '/employee/'
     | '/admin/employees/$employeeId'
   fileRoutesById: FileRoutesById
 }
@@ -197,6 +209,7 @@ export interface RootRouteChildren {
   TeamRoute: typeof TeamRoute
   AdminUploadsRoute: typeof AdminUploadsRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  EmployeeIndexRoute: typeof EmployeeIndexRoute
   AdminEmployeesEmployeeIdRoute: typeof AdminEmployeesEmployeeIdRoute
 }
 
@@ -286,6 +299,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUploadsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/employee/': {
+      id: '/employee/'
+      path: '/employee'
+      fullPath: '/employee/'
+      preLoaderRoute: typeof EmployeeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/employees/$employeeId': {
       id: '/admin/employees/$employeeId'
       path: '/admin/employees/$employeeId'
@@ -309,6 +329,7 @@ const rootRouteChildren: RootRouteChildren = {
   TeamRoute: TeamRoute,
   AdminUploadsRoute: AdminUploadsRoute,
   AdminIndexRoute: AdminIndexRoute,
+  EmployeeIndexRoute: EmployeeIndexRoute,
   AdminEmployeesEmployeeIdRoute: AdminEmployeesEmployeeIdRoute,
 }
 export const routeTree = rootRouteImport

@@ -114,7 +114,7 @@ const submissions = [
 export const Route = createFileRoute("/admin/uploads")({
   beforeLoad: async () => {
     const session = await getSessionFn();
-    if (!session) throw redirect({ to: "/login" });
+    if (session?.role !== "admin") throw redirect({ to: "/login" });
   },
   head: () => ({
     meta: [
