@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795425274019,
+      "tag": "0000_create_tax_office_workspace",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796042438407,
+      "tag": "0001_scope_client_excel_uploads",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796042479160,
+      "tag": "0002_qualify_client_excel_storage_paths",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797659291733,
+      "tag": "0003_create_employee_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797659315562,
+      "tag": "0004_scope_employee_profile_photos",
+      "breakpoints": true
+    }
+  ]
+}
