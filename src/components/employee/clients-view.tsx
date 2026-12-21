@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Search, UserPlus, UsersRound } from "lucide-react";
 
 import { ClientFormDialog } from "@/components/employee/client-form-dialog";
@@ -16,11 +16,27 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-export function ClientsView({ onSelectClient }: { onSelectClient: (id: string) => void }) {
+export function ClientsView({
+  onSelectClient,
+  autoOpenAdd = false,
+  onAutoOpenConsumed,
+}: {
+  onSelectClient: (id: string) => void;
+  autoOpenAdd?: boolean;
+  onAutoOpenConsumed?: () => void;
+}) {
   const clientsQuery = useClients();
   const [search, setSearch] = useState("");
   const [addOpen, setAddOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (autoOpenAdd) {
+      setNotice(null);
+      setAddOpen(true);
+      onAutoOpenConsumed?.();
+    }
+  }, [autoOpenAdd, onAutoOpenConsumed]);
 
   const clients = clientsQuery.data ?? [];
   const needle = search.trim().toLowerCase();

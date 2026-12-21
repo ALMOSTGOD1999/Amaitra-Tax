@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { CircleCheck, FileText, UserCheck, UserX, UsersRound } from "lucide-react";
+import { CircleCheck, FileText, UserCheck, UserPlus, UserX, UsersRound } from "lucide-react";
 
 import { ClientDetail } from "@/components/employee/client-detail";
 import { ClientsView } from "@/components/employee/clients-view";
@@ -33,10 +33,20 @@ function EmployeeWorkspace() {
   const { session } = Route.useRouteContext();
   const [activeView, setActiveView] = useState<EmployeeView>("overview");
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
+  const [pendingAdd, setPendingAdd] = useState(false);
 
   function handleViewChange(view: EmployeeView) {
     setActiveView(view);
-    if (view !== "clients") setSelectedClientId(null);
+    if (view !== "clients") {
+      setSelectedClientId(null);
+      setPendingAdd(false);
+    }
+  }
+
+  function openClients(addClient: boolean) {
+    setSelectedClientId(null);
+    setPendingAdd(addClient);
+    setActiveView("clients");
   }
 
   return (
@@ -46,17 +56,33 @@ function EmployeeWorkspace() {
       onViewChange={handleViewChange}
     >
       {activeView === "overview" ? (
-        <Overview session={session} onOpenClients={() => handleViewChange("clients")} />
+        <Overview
+          session={session}
+          onOpenClients={() => openClients(false)}
+          onAddClient={() => openClients(true)}
+        />
       ) : selectedClientId ? (
         <ClientDetail clientId={selectedClientId} onBack={() => setSelectedClientId(null)} />
       ) : (
-        <ClientsView onSelectClient={setSelectedClientId} />
+        <ClientsView
+          onSelectClient={setSelectedClientId}
+          autoOpenAdd={pendingAdd}
+          onAutoOpenConsumed={() => setPendingAdd(false)}
+        />
       )}
     </EmployeeWorkspaceShell>
   );
 }
 
-function Overview({ session, onOpenClients }: { session: Session; onOpenClients: () => void }) {
+function Overview({
+  session,
+  onOpenClients,
+  onAddClient,
+}: {
+  session: Session;
+  onOpenClients: () => void;
+  onAddClient: () => void;
+}) {
   const clientsQuery = useClients();
   const clients = clientsQuery.data ?? [];
   const isAdmin = session.role === "admin";
@@ -147,12 +173,19 @@ function Overview({ session, onOpenClients }: { session: Session; onOpenClients:
           <div>
             <h2 className="text-base font-semibold">Client database</h2>
             <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
-              Open Clients to add a record, view the full client database, and edit IT information.
+              Add a new client or open Clients to view the full client database and edit IT
+              information.
             </p>
           </div>
-          <Button type="button" variant="outline" size="sm" onClick={onOpenClients}>
-            OPEN CLIENTS
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="corporate" size="sm" onClick={onAddClient}>
+              <UserPlus aria-hidden="true" />
+              ADD CLIENT
+            </Button>
+            <Button type="button" variant="outline" size="sm" onClick={onOpenClients}>
+              OPEN CLIENTS
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </>
