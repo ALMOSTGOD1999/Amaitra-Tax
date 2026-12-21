@@ -127,7 +127,7 @@ export function WorkspaceShell({
           </DropdownMenu>
           <div className="mt-3 flex items-center gap-2 border-t border-border pt-3 text-[11px] text-muted-foreground">
             <span className="size-1.5 rounded-full bg-positive" />
-            Sample client records
+            Client records live
           </div>
         </div>
         <Button

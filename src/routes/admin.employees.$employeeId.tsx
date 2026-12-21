@@ -1,48 +1,66 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { ArrowLeft, CircleAlert, CircleCheck, UsersRound } from "lucide-react";
+import { ArrowLeft, CircleCheck, Fingerprint, UsersRound } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { WorkspaceShell } from "@/components/tax-office/workspace-shell";
 import { getSessionFn } from "@/lib/auth";
-import { getTaxEmployee, statusTone, taxClients } from "@/lib/tax-demo-data";
+import { listEmployeesFn } from "@/lib/staff";
+import { useClients } from "@/components/employee/use-clients";
 
 export const Route = createFileRoute("/admin/employees/$employeeId")({
   beforeLoad: async () => {
     const session = await getSessionFn();
     if (session?.role !== "admin") throw redirect({ to: "/login" });
   },
-  head: ({ params }) => {
-    const employee = getTaxEmployee(params.employeeId);
-    const title = employee
-      ? `${employee.name} | Employee Profile | Arindam Maitra Tax Consultancy`
-      : `Employee Profile | Arindam Maitra Tax Consultancy`;
-    const description = employee
-      ? `Assigned client records and work overview for ${employee.name} at Arindam Maitra Tax Consultancy.`
-      : "Employee profile at Arindam Maitra Tax Consultancy.";
-
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary" },
-      ],
-    };
-  },
+  head: () => ({
+    meta: [
+      { title: "Employee profile | Arindam Maitra Tax Consultancy" },
+      {
+        name: "description",
+        content: "Assigned client records and work overview at Arindam Maitra Tax Consultancy.",
+      },
+      { property: "og:title", content: "Employee profile | Arindam Maitra Tax Consultancy" },
+      {
+        property: "og:description",
+        content: "Assigned client records and work overview at Arindam Maitra Tax Consultancy.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: EmployeeProfile,
 });
 
+function formatUpdated(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
 function EmployeeProfile() {
   const { employeeId } = Route.useParams();
-  const employee = getTaxEmployee(employeeId);
-  const assignedClients = employee
-    ? taxClients.filter((client) => client.assignedTo === employee.name)
-    : [];
+  const clientsQuery = useClients();
+  const employeesQuery = useQuery({
+    queryKey: ["employees"],
+    queryFn: () => listEmployeesFn(),
+  });
 
-  if (!employee) {
+  const employee = (employeesQuery.data ?? []).find((item) => item.id === employeeId);
+  const assignedClients = (clientsQuery.data ?? [])
+    .filter((client) => client.assignedTo === employeeId)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+
+  const loading = clientsQuery.isLoading || employeesQuery.isLoading;
+
+  if (!loading && !employee) {
     return (
       <WorkspaceShell active="dashboard" pageLabel="Employee profile">
         <div className="max-w-xl py-8">
@@ -51,7 +69,7 @@ function EmployeeProfile() {
           </p>
           <h1 className="mt-2 text-2xl font-bold">Employee not found</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            This employee profile is not in the sample directory.
+            This employee profile does not exist.
           </p>
           <Button asChild variant="outline" className="mt-5">
             <Link to="/admin">
@@ -63,8 +81,18 @@ function EmployeeProfile() {
     );
   }
 
-  const reviewCount = assignedClients.filter((client) => client.status === "Needs review").length;
-  const readyCount = assignedClients.filter((client) => client.status === "Ready to file").length;
+  if (loading || !employee) {
+    return (
+      <WorkspaceShell active="dashboard" pageLabel="Employee profile">
+        <p className="py-8 text-sm text-muted-foreground">Loading employee profile…</p>
+      </WorkspaceShell>
+    );
+  }
+
+  const panCount = assignedClients.filter((client) => client.panNo.trim()).length;
+  const itInfoCount = assignedClients.filter(
+    (client) => Object.keys(client.itInfo).length > 0,
+  ).length;
 
   return (
     <WorkspaceShell active="dashboard" pageLabel="Employee profile">
@@ -88,7 +116,9 @@ function EmployeeProfile() {
             Employee profile
           </p>
           <h1 className="mt-1 text-2xl font-bold sm:text-[28px]">{employee.name}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Team member · Tax Consultancy</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Login ID {employee.id} · Tax Consultancy
+          </p>
         </div>
       </section>
 
@@ -105,17 +135,17 @@ function EmployeeProfile() {
         <Card className="rounded-lg border-border shadow-none">
           <CardContent className="flex items-center justify-between gap-3 p-4">
             <div>
-              <p className="text-sm font-medium text-muted-foreground">Needs review</p>
-              <p className="mt-2 text-2xl font-bold tabular-nums">{reviewCount}</p>
+              <p className="text-sm font-medium text-muted-foreground">With PAN</p>
+              <p className="mt-2 text-2xl font-bold tabular-nums">{panCount}</p>
             </div>
-            <CircleAlert className="size-5 text-warning" aria-hidden="true" />
+            <Fingerprint className="size-5 text-warning" aria-hidden="true" />
           </CardContent>
         </Card>
         <Card className="rounded-lg border-border shadow-none">
           <CardContent className="flex items-center justify-between gap-3 p-4">
             <div>
-              <p className="text-sm font-medium text-muted-foreground">Ready to file</p>
-              <p className="mt-2 text-2xl font-bold tabular-nums">{readyCount}</p>
+              <p className="text-sm font-medium text-muted-foreground">IT info saved</p>
+              <p className="mt-2 text-2xl font-bold tabular-nums">{itInfoCount}</p>
             </div>
             <CircleCheck className="size-5 text-positive" aria-hidden="true" />
           </CardContent>
@@ -141,7 +171,7 @@ function EmployeeProfile() {
         </div>
         {assignedClients.length > 0 ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px] border-collapse text-left">
+            <table className="w-full min-w-[560px] border-collapse text-left">
               <thead>
                 <tr className="bg-muted/60 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                   <th scope="col" className="px-5 py-3">
@@ -150,11 +180,8 @@ function EmployeeProfile() {
                   <th scope="col" className="px-4 py-3">
                     Tax profile
                   </th>
-                  <th scope="col" className="px-4 py-3">
-                    Last updated
-                  </th>
                   <th scope="col" className="px-5 py-3">
-                    Status
+                    Last updated
                   </th>
                 </tr>
               </thead>
@@ -162,15 +189,16 @@ function EmployeeProfile() {
                 {assignedClients.map((client) => (
                   <tr key={client.id} className="border-t border-border/80">
                     <td className="px-5 py-4">
-                      <p className="text-sm font-semibold">{client.name}</p>
+                      <p className="text-sm font-semibold">{client.clientName}</p>
                       <p className="mt-1 font-mono text-[11px] text-muted-foreground">
-                        {client.pan}
+                        {client.panNo.trim() || "PAN not recorded"}
                       </p>
                     </td>
-                    <td className="px-4 py-4 text-sm text-muted-foreground">{client.entity}</td>
-                    <td className="px-4 py-4 text-xs text-muted-foreground">{client.updated}</td>
-                    <td className="px-5 py-4">
-                      <span className={statusTone[client.status]}>{client.status}</span>
+                    <td className="px-4 py-4 text-sm text-muted-foreground">
+                      {client.type.trim() || "—"}
+                    </td>
+                    <td className="px-5 py-4 text-xs text-muted-foreground">
+                      {formatUpdated(client.updatedAt)}
                     </td>
                   </tr>
                 ))}

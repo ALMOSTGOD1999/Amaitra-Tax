@@ -1,11 +1,12 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import {
   BriefcaseBusiness,
   Check,
   ChevronDown,
-  CircleAlert,
   CircleCheck,
-  Clock3,
+  Fingerprint,
+  UserCheck,
   UsersRound,
 } from "lucide-react";
 
@@ -19,9 +20,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { WorkspaceShell } from "@/components/tax-office/workspace-shell";
 import { AssignEmployeeDialog } from "@/components/tax-office/assign-employee-dialog";
+import { useClients } from "@/components/employee/use-clients";
 import { FINANCIAL_YEARS, useWorkspaceYears } from "@/lib/workspace-years";
 import { getSessionFn } from "@/lib/auth";
-import { statusTone, taxClients, taxEmployees } from "@/lib/tax-demo-data";
+import { listEmployeesFn } from "@/lib/staff";
+import type { ClientRecord } from "@/lib/client-store";
 
 export const Route = createFileRoute("/admin/")({
   beforeLoad: async () => {
@@ -47,43 +50,135 @@ export const Route = createFileRoute("/admin/")({
   component: Dashboard,
 });
 
-const reviewCount = taxClients.filter((client) => client.status === "Needs review").length;
-const readyCount = taxClients.filter((client) => client.status === "Ready to file").length;
-const inProgressCount = taxClients.filter((client) => client.status === "In progress").length;
+function formatUpdated(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
 
-const summary = [
-  {
-    label: "Client records",
-    value: taxClients.length,
-    note: "Sample records",
-    icon: UsersRound,
-    tone: "text-information",
-  },
-  {
-    label: "In progress",
-    value: inProgressCount,
-    note: "Currently being prepared",
-    icon: Clock3,
-    tone: "text-primary",
-  },
-  {
-    label: "Needs review",
-    value: reviewCount,
-    note: "Waiting for a check",
-    icon: CircleAlert,
-    tone: "text-warning",
-  },
-  {
-    label: "Ready to file",
-    value: readyCount,
-    note: "Preparation complete",
-    icon: CircleCheck,
-    tone: "text-positive",
-  },
-];
+function taxProfile(client: ClientRecord): string {
+  const type = client.type.trim();
+  const constitution = client.constitution.trim();
+  if (type && constitution) return `${type} · ${constitution}`;
+  return type || constitution || "—";
+}
 
 function Dashboard() {
   const { assessmentYear, financialYear, setFinancialYear } = useWorkspaceYears();
+  const clientsQuery = useClients();
+  const employeesQuery = useQuery({
+    queryKey: ["employees"],
+    queryFn: () => listEmployeesFn(),
+  });
+
+  const clients = clientsQuery.data ?? [];
+  const employees = employeesQuery.data ?? [];
+  const sortedClients = [...clients].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+
+  const summary = [
+    {
+      label: "Client records",
+      value: clients.length,
+      note: "Across the practice",
+      icon: UsersRound,
+      tone: "text-information",
+    },
+    {
+      label: "Assigned to staff",
+      value: clients.filter((client) => client.assignedTo).length,
+      note: "Owned by an employee",
+      icon: UserCheck,
+      tone: "text-primary",
+    },
+    {
+      label: "With PAN",
+      value: clients.filter((client) => client.panNo.trim()).length,
+      note: "PAN recorded",
+      icon: Fingerprint,
+      tone: "text-warning",
+    },
+    {
+      label: "IT info saved",
+      value: clients.filter((client) => Object.keys(client.itInfo).length > 0).length,
+      note: "Year-wise records",
+      icon: CircleCheck,
+      tone: "text-positive",
+    },
+  ];
+
+  const renderBody = () => {
+    if (clientsQuery.isLoading) {
+      return (
+        <tr>
+          <td colSpan={4} className="px-5 py-8 text-sm text-muted-foreground">
+            Loading client records…
+          </td>
+        </tr>
+      );
+    }
+    if (clientsQuery.isError) {
+      return (
+        <tr>
+          <td colSpan={4} className="px-5 py-8 text-sm text-muted-foreground">
+            Could not load client records.
+          </td>
+        </tr>
+      );
+    }
+    if (sortedClients.length === 0) {
+      return (
+        <tr>
+          <td colSpan={4} className="px-5 py-8 text-sm text-muted-foreground">
+            No client records yet.
+          </td>
+        </tr>
+      );
+    }
+    return sortedClients.map((client) => {
+      const assignedEmployee = client.assignedTo
+        ? employees.find((employee) => employee.id === client.assignedTo)
+        : undefined;
+      return (
+        <tr
+          key={client.id}
+          className="border-t border-border/80 transition-colors hover:bg-muted/40"
+        >
+          <td className="px-5 py-4">
+            <p className="text-sm font-semibold">{client.clientName}</p>
+            <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+              {client.panNo.trim() || "PAN not recorded"}
+            </p>
+          </td>
+          <td className="px-4 py-4 text-sm text-muted-foreground">{taxProfile(client)}</td>
+          <td className="px-4 py-4 text-sm">
+            {assignedEmployee ? (
+              <Button asChild variant="link" className="h-auto p-0 text-foreground">
+                <Link
+                  to="/admin/employees/$employeeId"
+                  params={{ employeeId: assignedEmployee.id }}
+                >
+                  {assignedEmployee.name}
+                </Link>
+              </Button>
+            ) : client.assignedTo ? (
+              client.assignedTo
+            ) : (
+              <span className="text-muted-foreground">Unassigned</span>
+            )}
+          </td>
+          <td className="px-4 py-4 text-xs text-muted-foreground">
+            {formatUpdated(client.updatedAt)}
+          </td>
+        </tr>
+      );
+    });
+  };
 
   return (
     <WorkspaceShell active="dashboard">
@@ -151,66 +246,28 @@ function Dashboard() {
           <div>
             <h2 className="text-base font-semibold">Recent client records</h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              Fictional sample records for the workspace preview
+              All client records in the practice database
             </p>
           </div>
           <span className="rounded-sm border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground">
-            {taxClients.length} records
+            {clients.length} records
           </span>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse text-left">
+          <table className="w-full min-w-[680px] border-collapse text-left">
             <thead>
               <tr className="bg-muted/60 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                 <th className="px-5 py-3">Client</th>
                 <th className="px-4 py-3">Tax profile</th>
                 <th className="px-4 py-3">Assigned to</th>
-                <th className="px-4 py-3">Last updated</th>
-                <th className="px-5 py-3">Status</th>
+                <th className="px-5 py-3">Last updated</th>
               </tr>
             </thead>
-            <tbody>
-              {taxClients.map((client) => {
-                const employee = taxEmployees.find((item) => item.name === client.assignedTo);
-                return (
-                  <tr
-                    key={client.id}
-                    className="border-t border-border/80 transition-colors hover:bg-muted/40"
-                  >
-                    <td className="px-5 py-4">
-                      <p className="text-sm font-semibold">{client.name}</p>
-                      <p className="mt-1 font-mono text-[11px] text-muted-foreground">
-                        {client.pan}
-                      </p>
-                    </td>
-                    <td className="px-4 py-4 text-sm text-muted-foreground">{client.entity}</td>
-                    <td className="px-4 py-4 text-sm">
-                      {employee ? (
-                        <Button asChild variant="link" className="h-auto p-0 text-foreground">
-                          <Link
-                            to="/admin/employees/$employeeId"
-                            params={{ employeeId: employee.id }}
-                          >
-                            {employee.name}
-                          </Link>
-                        </Button>
-                      ) : (
-                        client.assignedTo
-                      )}
-                    </td>
-                    <td className="px-4 py-4 text-xs text-muted-foreground">{client.updated}</td>
-                    <td className="px-5 py-4">
-                      <span className={statusTone[client.status]}>{client.status}</span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
+            <tbody>{renderBody()}</tbody>
           </table>
         </div>
         <div className="flex items-center justify-between border-t border-border px-4 py-3 text-xs text-muted-foreground sm:px-5">
           <span>Assessment year {assessmentYear}</span>
-          <span>Sample client information</span>
         </div>
       </section>
     </WorkspaceShell>
