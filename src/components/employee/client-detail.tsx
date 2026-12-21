@@ -230,6 +230,10 @@ function ClientDatabase({ client }: { client: ClientRecord }) {
         <DetailGroup title="Vehicles">
           <DetailItem label="Two wheeler numbers" value={client.twoWheelers.join(", ")} />
           <DetailItem label="Four wheeler numbers" value={client.fourWheelers.join(", ")} />
+          <DetailItem
+            label="Other vehicle numbers"
+            value={(client.otherVehicles ?? []).join(", ")}
+          />
         </DetailGroup>
         <DetailGroup title="Property & insurance">
           <DetailItem label="Property values" value={client.properties.join(", ")} />

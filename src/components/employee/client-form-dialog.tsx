@@ -38,7 +38,6 @@ import {
 import { useInvalidateClients } from "@/components/employee/use-clients";
 
 const ENUM_NONE = "__none__";
-const MAX_BANKS = 4;
 
 type ClientFormMode = "create" | "edit";
 
@@ -116,6 +115,7 @@ function FormSection({ title, children }: { title: string; children: ReactNode }
 function StringListEditor({
   idPrefix,
   label,
+  hint,
   itemLabel,
   items,
   placeholder,
@@ -123,6 +123,7 @@ function StringListEditor({
 }: {
   idPrefix: string;
   label: string;
+  hint?: string;
   itemLabel: string;
   items: string[];
   placeholder: string;
@@ -132,7 +133,10 @@ function StringListEditor({
   return (
     <div className="grid content-start gap-2">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-medium leading-none">{label}</p>
+        <p className="text-sm font-medium leading-none">
+          {label}
+          {hint && <span className="ml-1.5 text-xs font-normal text-muted-foreground">{hint}</span>}
+        </p>
         <Button
           type="button"
           variant="outline"
@@ -185,8 +189,6 @@ function BankListEditor({
   banks: BankAccount[];
   onChange: (banks: BankAccount[]) => void;
 }) {
-  const canAdd = banks.length < MAX_BANKS;
-
   function updateBank(index: number, field: keyof BankAccount, value: string) {
     onChange(banks.map((bank, i) => (i === index ? { ...bank, [field]: value } : bank)));
   }
@@ -199,7 +201,6 @@ function BankListEditor({
           type="button"
           variant="outline"
           size="sm"
-          disabled={!canAdd}
           aria-label="Add bank"
           onClick={() =>
             onChange([
@@ -213,9 +214,7 @@ function BankListEditor({
         </Button>
       </div>
       {banks.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          No bank accounts added. Up to {MAX_BANKS} allowed.
-        </p>
+        <p className="text-xs text-muted-foreground">No bank accounts added.</p>
       ) : (
         banks.map((bank, index) => (
           <div key={index} className="grid gap-3 rounded-md border border-border bg-background p-3">
@@ -356,6 +355,7 @@ function ClientForm({
       banks: draft.banks.filter((bank) => Object.values(bank).some((value) => value.trim() !== "")),
       twoWheelers: draft.twoWheelers.map((item) => item.trim()).filter(Boolean),
       fourWheelers: draft.fourWheelers.map((item) => item.trim()).filter(Boolean),
+      otherVehicles: draft.otherVehicles.map((item) => item.trim()).filter(Boolean),
       properties: draft.properties.map((item) => item.trim()).filter(Boolean),
       insurances: draft.insurances.map((item) => item.trim()).filter(Boolean),
     });
@@ -551,6 +551,15 @@ function ClientForm({
           items={draft.fourWheelers}
           placeholder="Four wheeler number"
           onChange={(items) => setField("fourWheelers", items)}
+        />
+        <StringListEditor
+          idPrefix="client-other-vehicle"
+          label="Other vehicle numbers"
+          hint="(bus, dumper, trailer etc.)"
+          itemLabel="Other vehicle number"
+          items={draft.otherVehicles}
+          placeholder="Other vehicle number"
+          onChange={(items) => setField("otherVehicles", items)}
         />
       </FormSection>
 

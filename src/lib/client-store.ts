@@ -82,6 +82,7 @@ export type ClientRecord = {
   banks: BankAccount[];
   twoWheelers: string[];
   fourWheelers: string[];
+  otherVehicles: string[];
   properties: string[];
   insurances: string[];
   mutualFundValue: string;
@@ -110,8 +111,6 @@ type StoreFile = {
   clients: ClientRecord[];
 };
 
-const MAX_BANKS = 4;
-
 function cleanText(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
@@ -138,9 +137,6 @@ function normalizeBanks(value: unknown): BankAccount[] {
     const empty =
       !bank.bankName && !bank.branch && !bank.accountNo && !bank.ifscCode && !bank.closingBalance;
     if (!empty) banks.push(bank);
-  }
-  if (banks.length > MAX_BANKS) {
-    throw new Error(`A client can have at most ${MAX_BANKS} bank accounts.`);
   }
   return banks;
 }
@@ -200,6 +196,7 @@ function buildInput(raw: ClientInput, actor?: ClientActor): ClientInput {
     banks: normalizeBanks(raw.banks),
     twoWheelers: normalizeTextList(raw.twoWheelers),
     fourWheelers: normalizeTextList(raw.fourWheelers),
+    otherVehicles: normalizeTextList(raw.otherVehicles),
     properties: normalizeTextList(raw.properties),
     insurances: normalizeTextList(raw.insurances),
     mutualFundValue: cleanText(raw.mutualFundValue),
@@ -232,6 +229,7 @@ function toInput(record: ClientRecord): ClientInput {
     banks: record.banks.map((bank) => ({ ...bank })),
     twoWheelers: [...record.twoWheelers],
     fourWheelers: [...record.fourWheelers],
+    otherVehicles: [...record.otherVehicles],
     properties: [...record.properties],
     insurances: [...record.insurances],
     mutualFundValue: record.mutualFundValue,
@@ -264,6 +262,13 @@ function definedPatch(patch: ClientUpdateInput): ClientUpdateInput {
   return result;
 }
 
+function normalizeStoredClient(record: ClientRecord): ClientRecord {
+  return {
+    ...record,
+    otherVehicles: normalizeTextList(record.otherVehicles),
+  };
+}
+
 async function storeFilePath(): Promise<string> {
   const path = await import("node:path");
   return path.join(process.cwd(), ".data", "clients.json");
@@ -275,7 +280,8 @@ async function readStore(): Promise<StoreFile> {
   try {
     const raw = await readFile(file, "utf8");
     const parsed = JSON.parse(raw) as Partial<StoreFile>;
-    return { clients: Array.isArray(parsed.clients) ? parsed.clients : [] };
+    const clients = Array.isArray(parsed.clients) ? parsed.clients : [];
+    return { clients: clients.map((client) => normalizeStoredClient(client)) };
   } catch (error) {
     if ((error as { code?: string }).code === "ENOENT") {
       return { clients: [] };

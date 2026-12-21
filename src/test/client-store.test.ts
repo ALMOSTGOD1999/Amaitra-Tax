@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -44,6 +44,7 @@ function baseInput(overrides: Partial<ClientInput> = {}): ClientInput {
     banks: [],
     twoWheelers: [],
     fourWheelers: [],
+    otherVehicles: [],
     properties: [],
     insurances: [],
     mutualFundValue: "",
@@ -154,5 +155,74 @@ describe("client store", () => {
     await expect(createClient(baseInput({ sipMode: "NOPE" }), ADMIN)).rejects.toThrow(
       "Invalid SIP mode",
     );
+  });
+
+  it("keeps legacy records read-safe and allows unlimited bank accounts", async () => {
+    const legacy = {
+      id: "legacy-1",
+      slNo: 1,
+      fileNo: "F-1",
+      type: "",
+      constitution: "",
+      clientName: "Ramesh Kumar",
+      tradeName: "",
+      fatherName: "",
+      address: "",
+      residentialStatus: "",
+      dateOfBirth: "",
+      aadhaarNo: "",
+      panNo: "",
+      itPassword: "",
+      tan: "",
+      gstNo: "",
+      gstUserName: "",
+      gstPassword: "",
+      mobileNo: "",
+      emailId: "",
+      banks: [],
+      twoWheelers: [],
+      fourWheelers: [],
+      properties: [],
+      insurances: [],
+      mutualFundValue: "",
+      sipMode: "",
+      sipValue: "",
+      assignedTo: null,
+      createdBy: "Admin",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+      itInfo: {},
+    };
+    await mkdir(path.join(tempDir, ".data"), { recursive: true });
+    await writeFile(
+      path.join(tempDir, ".data", "clients.json"),
+      JSON.stringify({ clients: [legacy] }),
+      "utf8",
+    );
+
+    const [loaded] = await listClients();
+    expect(loaded?.clientName).toBe("Ramesh Kumar");
+    expect(loaded?.otherVehicles).toEqual([]);
+
+    const banks = Array.from({ length: 6 }, (_, index) => ({
+      bankName: `Bank ${index + 1}`,
+      branch: "Main",
+      accountNo: `100${index}`,
+      ifscCode: "IFSC0001",
+      closingBalance: "1000",
+    }));
+    const updated = await updateClient(
+      "legacy-1",
+      { banks, otherVehicles: ["  MH12AB1234 ", "", "  "] },
+      ADMIN,
+    );
+    expect(updated.banks).toHaveLength(6);
+    expect(updated.otherVehicles).toEqual(["MH12AB1234"]);
+    const persisted = await getClient("legacy-1");
+    expect(persisted?.banks).toHaveLength(6);
+    expect(persisted?.otherVehicles).toEqual(["MH12AB1234"]);
+
+    const created = await createClient(baseInput({ otherVehicles: ["MH14CD5678", "  "] }), ADMIN);
+    expect(created.otherVehicles).toEqual(["MH14CD5678"]);
   });
 });

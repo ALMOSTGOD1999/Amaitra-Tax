@@ -98,6 +98,7 @@ function parseClientInput(source: UnknownRecord): ClientInput {
     banks: bankAccounts(source.banks),
     twoWheelers: textList(source.twoWheelers),
     fourWheelers: textList(source.fourWheelers),
+    otherVehicles: textList(source.otherVehicles),
     properties: textList(source.properties),
     insurances: textList(source.insurances),
     mutualFundValue: text(source.mutualFundValue),
@@ -120,6 +121,7 @@ function parseClientPatch(source: UnknownRecord): ClientUpdateInput {
   if (has("banks")) patch.banks = bankAccounts(source.banks);
   if (has("twoWheelers")) patch.twoWheelers = textList(source.twoWheelers);
   if (has("fourWheelers")) patch.fourWheelers = textList(source.fourWheelers);
+  if (has("otherVehicles")) patch.otherVehicles = textList(source.otherVehicles);
   if (has("properties")) patch.properties = textList(source.properties);
   if (has("insurances")) patch.insurances = textList(source.insurances);
 
