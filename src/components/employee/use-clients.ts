@@ -8,6 +8,7 @@ export function useClients() {
   return useQuery({
     queryKey: CLIENTS_QUERY_KEY,
     queryFn: () => listClientsFn(),
+    refetchInterval: 60 * 60 * 1000,
   });
 }
 

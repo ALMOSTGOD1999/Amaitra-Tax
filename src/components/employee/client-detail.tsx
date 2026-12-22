@@ -30,7 +30,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { IT_YEARS, type ClientRecord, type ItInfoValues, type ItYear } from "@/lib/client-store";
+import {
+  ITR_TYPES,
+  IT_YEARS,
+  type ClientRecord,
+  type ItInfoValues,
+  type ItYear,
+} from "@/lib/client-store";
 import { setClientItInfoFn } from "@/lib/clients";
 
 const IT_ROWS: { key: keyof ItInfoValues; label: string }[] = [
@@ -204,6 +210,7 @@ function ClientDatabase({ client }: { client: ClientRecord }) {
           <DetailItem label="Client name" value={client.clientName} />
           <DetailItem label="Trade name" value={client.tradeName} />
           <DetailItem label="Father's name" value={client.fatherName} />
+          <DetailItem label="Anniversary date" value={client.anniversaryDate} />
           <DetailItem label="Residential status" value={client.residentialStatus} />
           <DetailItem label="Address" value={client.address} wide />
         </DetailGroup>
@@ -420,13 +427,45 @@ function ItInfoEditor({
         {IT_ROWS.map(({ key, label }) => (
           <div key={key} className="grid gap-2">
             <Label htmlFor={`it-${year}-${key}`}>{label}</Label>
-            <Input
-              id={`it-${year}-${key}`}
-              value={values[key]}
-              onChange={(event) =>
-                setValues((current) => ({ ...current, [key]: event.target.value }))
-              }
-            />
+            {key === "itrType" ? (
+              <Select
+                value={values.itrType || "__none__"}
+                onValueChange={(next) =>
+                  setValues((current) => ({
+                    ...current,
+                    itrType: next === "__none__" ? "" : next,
+                  }))
+                }
+              >
+                <SelectTrigger id={`it-${year}-${key}`}>
+                  <SelectValue placeholder="Not specified" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">Not specified</SelectItem>
+                  {(ITR_TYPES as readonly string[]).includes(values.itrType)
+                    ? ITR_TYPES.map((option) => (
+                        <SelectItem key={option} value={option}>
+                          {option}
+                        </SelectItem>
+                      ))
+                    : [values.itrType, ...ITR_TYPES]
+                        .filter((option) => option !== "")
+                        .map((option) => (
+                          <SelectItem key={option} value={option}>
+                            {option}
+                          </SelectItem>
+                        ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <Input
+                id={`it-${year}-${key}`}
+                value={values[key]}
+                onChange={(event) =>
+                  setValues((current) => ({ ...current, [key]: event.target.value }))
+                }
+              />
+            )}
           </div>
         ))}
       </div>

@@ -25,6 +25,10 @@ export const CONSTITUTIONS = [
 
 export const SIP_MODES = ["MONTHLY", "QUARTERLY", "HALF YEARLY", "YEARLY"] as const;
 
+export const RESIDENTIAL_STATUSES = ["Indian", "NRI", "Others"] as const;
+
+export const ITR_TYPES = ["ITR 1", "ITR 2", "ITR 3", "ITR 4", "ITR 5", "ITR 6", "ITR 7"] as const;
+
 export const FILING_STATUSES = [
   "Not started",
   "In progress",
@@ -79,6 +83,7 @@ export type ClientRecord = {
   address: string;
   residentialStatus: string;
   dateOfBirth: string;
+  anniversaryDate: string;
   aadhaarNo: string;
   panNo: string;
   itPassword: string;
@@ -202,6 +207,7 @@ function buildInput(raw: ClientInput, actor?: ClientActor): ClientInput {
     address: cleanText(raw.address),
     residentialStatus: cleanText(raw.residentialStatus),
     dateOfBirth: cleanText(raw.dateOfBirth),
+    anniversaryDate: cleanText(raw.anniversaryDate),
     aadhaarNo: cleanText(raw.aadhaarNo),
     panNo: cleanText(raw.panNo),
     itPassword: cleanText(raw.itPassword),
@@ -236,6 +242,7 @@ function toInput(record: ClientRecord): ClientInput {
     address: record.address,
     residentialStatus: record.residentialStatus,
     dateOfBirth: record.dateOfBirth,
+    anniversaryDate: record.anniversaryDate,
     aadhaarNo: record.aadhaarNo,
     panNo: record.panNo,
     itPassword: record.itPassword,
@@ -286,6 +293,7 @@ function normalizeStoredClient(record: ClientRecord): ClientRecord {
   return {
     ...record,
     otherVehicles: normalizeTextList(record.otherVehicles),
+    anniversaryDate: cleanText(record.anniversaryDate),
     status: normalizeStatus(record.status),
   };
 }

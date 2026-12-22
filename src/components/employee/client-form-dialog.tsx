@@ -24,6 +24,7 @@ import {
   CLIENT_TYPES,
   CONSTITUTIONS,
   FILING_STATUSES,
+  RESIDENTIAL_STATUSES,
   SIP_MODES,
   type BankAccount,
   type ClientInput,
@@ -463,11 +464,26 @@ function ClientForm({
           value={draft.fatherName}
           onChange={(value) => setField("fatherName", value)}
         />
+        <div className="grid gap-2">
+          <Label htmlFor="client-residential-status">Residential status</Label>
+          <EnumSelect
+            id="client-residential-status"
+            value={draft.residentialStatus}
+            options={
+              draft.residentialStatus === "" ||
+              (RESIDENTIAL_STATUSES as readonly string[]).includes(draft.residentialStatus)
+                ? RESIDENTIAL_STATUSES
+                : [draft.residentialStatus, ...RESIDENTIAL_STATUSES]
+            }
+            onChange={(value) => setField("residentialStatus", value)}
+          />
+        </div>
         <TextField
-          id="client-residential-status"
-          label="Residential status"
-          value={draft.residentialStatus}
-          onChange={(value) => setField("residentialStatus", value)}
+          id="client-anniversary"
+          label="Anniversary date"
+          type="date"
+          value={draft.anniversaryDate}
+          onChange={(value) => setField("anniversaryDate", value)}
         />
         <div className="grid gap-2 sm:col-span-2">
           <Label htmlFor="client-address">Address</Label>

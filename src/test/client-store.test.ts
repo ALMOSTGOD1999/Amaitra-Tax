@@ -32,6 +32,7 @@ function baseInput(overrides: Partial<ClientInput> = {}): ClientInput {
     address: "",
     residentialStatus: "",
     dateOfBirth: "",
+    anniversaryDate: "",
     aadhaarNo: "",
     panNo: "",
     itPassword: "",

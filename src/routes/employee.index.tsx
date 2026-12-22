@@ -4,6 +4,7 @@ import { CircleCheck, FileText, UserCheck, UserPlus, UserX, UsersRound } from "l
 
 import { ClientDetail } from "@/components/employee/client-detail";
 import { ClientsView } from "@/components/employee/clients-view";
+import { SpecialDatesCard } from "@/components/employee/special-dates-card";
 import { CURRENT_FY, errorMessage } from "@/components/employee/client-helpers";
 import { useClients } from "@/components/employee/use-clients";
 import { EmployeeWorkspaceShell, type EmployeeView } from "@/components/employee/workspace-shell";
@@ -49,6 +50,12 @@ function EmployeeWorkspace() {
     setActiveView("clients");
   }
 
+  function openClient(clientId: string) {
+    setSelectedClientId(clientId);
+    setPendingAdd(false);
+    setActiveView("clients");
+  }
+
   return (
     <EmployeeWorkspaceShell
       active={activeView}
@@ -60,6 +67,7 @@ function EmployeeWorkspace() {
           session={session}
           onOpenClients={() => openClients(false)}
           onAddClient={() => openClients(true)}
+          onOpenClient={openClient}
         />
       ) : selectedClientId ? (
         <ClientDetail clientId={selectedClientId} onBack={() => setSelectedClientId(null)} />
@@ -78,10 +86,12 @@ function Overview({
   session,
   onOpenClients,
   onAddClient,
+  onOpenClient,
 }: {
   session: Session;
   onOpenClients: () => void;
   onAddClient: () => void;
+  onOpenClient: (clientId: string) => void;
 }) {
   const clientsQuery = useClients();
   const clients = clientsQuery.data ?? [];
@@ -167,6 +177,8 @@ function Overview({
           {errorMessage(clientsQuery.error, "Could not load clients.")}
         </p>
       )}
+
+      <SpecialDatesCard clients={clients} onSelectClient={onOpenClient} />
 
       <Card className="mt-8 rounded-lg border-border shadow-none">
         <CardContent className="flex flex-col items-start gap-3 p-5 sm:p-6">

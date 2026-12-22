@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import {
   BriefcaseBusiness,
   Check,
@@ -23,6 +23,7 @@ import {
 import { WorkspaceShell } from "@/components/tax-office/workspace-shell";
 import { AssignEmployeeDialog } from "@/components/tax-office/assign-employee-dialog";
 import { useClients } from "@/components/employee/use-clients";
+import { SpecialDatesCard } from "@/components/employee/special-dates-card";
 import { statusBadgeClass } from "@/components/employee/client-helpers";
 import { FINANCIAL_YEARS, useWorkspaceYears } from "@/lib/workspace-years";
 import { getSessionFn } from "@/lib/auth";
@@ -74,6 +75,7 @@ function taxProfile(client: ClientRecord): string {
 
 function Dashboard() {
   const { assessmentYear, financialYear, setFinancialYear } = useWorkspaceYears();
+  const navigate = useNavigate();
   const clientsQuery = useClients();
   const employeesQuery = useQuery({
     queryKey: ["employees"],
@@ -264,6 +266,13 @@ function Dashboard() {
           </Card>
         ))}
       </section>
+
+      <SpecialDatesCard
+        clients={clients}
+        onSelectClient={(clientId) =>
+          void navigate({ to: "/admin/clients/$clientId", params: { clientId } })
+        }
+      />
 
       <section className="mt-8 overflow-hidden rounded-lg border border-border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-4 sm:px-5">
