@@ -7,6 +7,8 @@ import {
   CircleCheck,
   Fingerprint,
   UserCheck,
+  UserRound,
+  Users,
   UsersRound,
 } from "lucide-react";
 
@@ -21,6 +23,7 @@ import {
 import { WorkspaceShell } from "@/components/tax-office/workspace-shell";
 import { AssignEmployeeDialog } from "@/components/tax-office/assign-employee-dialog";
 import { useClients } from "@/components/employee/use-clients";
+import { statusBadgeClass } from "@/components/employee/client-helpers";
 import { FINANCIAL_YEARS, useWorkspaceYears } from "@/lib/workspace-years";
 import { getSessionFn } from "@/lib/auth";
 import { listEmployeesFn } from "@/lib/staff";
@@ -116,7 +119,7 @@ function Dashboard() {
     if (clientsQuery.isLoading) {
       return (
         <tr>
-          <td colSpan={4} className="px-5 py-8 text-sm text-muted-foreground">
+          <td colSpan={5} className="px-5 py-8 text-sm text-muted-foreground">
             Loading client records…
           </td>
         </tr>
@@ -125,7 +128,7 @@ function Dashboard() {
     if (clientsQuery.isError) {
       return (
         <tr>
-          <td colSpan={4} className="px-5 py-8 text-sm text-muted-foreground">
+          <td colSpan={5} className="px-5 py-8 text-sm text-muted-foreground">
             Could not load client records.
           </td>
         </tr>
@@ -134,7 +137,7 @@ function Dashboard() {
     if (sortedClients.length === 0) {
       return (
         <tr>
-          <td colSpan={4} className="px-5 py-8 text-sm text-muted-foreground">
+          <td colSpan={5} className="px-5 py-8 text-sm text-muted-foreground">
             No client records yet.
           </td>
         </tr>
@@ -150,7 +153,11 @@ function Dashboard() {
           className="border-t border-border/80 transition-colors hover:bg-muted/40"
         >
           <td className="px-5 py-4">
-            <p className="text-sm font-semibold">{client.clientName}</p>
+            <Button asChild variant="link" className="h-auto p-0 text-sm font-semibold">
+              <Link to="/admin/clients/$clientId" params={{ clientId: client.id }}>
+                {client.clientName}
+              </Link>
+            </Button>
             <p className="mt-1 font-mono text-[11px] text-muted-foreground">
               {client.panNo.trim() || "PAN not recorded"}
             </p>
@@ -175,6 +182,13 @@ function Dashboard() {
           <td className="px-4 py-4 text-xs text-muted-foreground">
             {formatUpdated(client.updatedAt)}
           </td>
+          <td className="px-4 py-4">
+            <span
+              className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${statusBadgeClass(client.status)}`}
+            >
+              {client.status}
+            </span>
+          </td>
         </tr>
       );
     });
@@ -193,6 +207,16 @@ function Dashboard() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button asChild variant="outline">
+            <Link to="/admin/clients">
+              <Users aria-hidden="true" /> MY CLIENTS
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/admin/employees">
+              <UserRound aria-hidden="true" /> MY EMPLOYEES
+            </Link>
+          </Button>
           <AssignEmployeeDialog />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -254,13 +278,14 @@ function Dashboard() {
           </span>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[680px] border-collapse text-left">
+          <table className="w-full min-w-[760px] border-collapse text-left">
             <thead>
               <tr className="bg-muted/60 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                 <th className="px-5 py-3">Client</th>
                 <th className="px-4 py-3">Tax profile</th>
                 <th className="px-4 py-3">Assigned to</th>
-                <th className="px-5 py-3">Last updated</th>
+                <th className="px-4 py-3">Last updated</th>
+                <th className="px-4 py-3">Status</th>
               </tr>
             </thead>
             <tbody>{renderBody()}</tbody>

@@ -33,6 +33,7 @@ export function emptyClientInput(): ClientInput {
     mutualFundValue: "",
     sipMode: "",
     sipValue: "",
+    status: "Not started",
     assignedTo: null,
   };
 }
@@ -66,6 +67,7 @@ export function clientToInput(client: ClientRecord): ClientInput {
     mutualFundValue: client.mutualFundValue,
     sipMode: client.sipMode,
     sipValue: client.sipValue,
+    status: client.status,
     assignedTo: client.assignedTo,
   };
 }
@@ -84,6 +86,18 @@ export function emptyItInfoValues(): ItInfoValues {
 
 export function errorMessage(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
+}
+
+const STATUS_TONES: Record<string, string> = {
+  "Not started": "bg-muted text-muted-foreground",
+  "In progress": "bg-information/10 text-information",
+  "Needs review": "bg-warning/10 text-warning",
+  "Ready to file": "bg-positive/10 text-positive",
+  Filed: "bg-primary/10 text-primary",
+};
+
+export function statusBadgeClass(status: string): string {
+  return STATUS_TONES[status] ?? STATUS_TONES["Not started"];
 }
 
 export function displayValue(value: string): string {

@@ -23,10 +23,12 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   CLIENT_TYPES,
   CONSTITUTIONS,
+  FILING_STATUSES,
   SIP_MODES,
   type BankAccount,
   type ClientInput,
   type ClientRecord,
+  type FilingStatus,
 } from "@/lib/client-store";
 import { createClientFn, updateClientFn } from "@/lib/clients";
 import {
@@ -380,6 +382,24 @@ function ClientForm({
           value={draft.fileNo}
           onChange={(value) => setField("fileNo", value)}
         />
+        <div className="grid gap-2">
+          <Label htmlFor="client-status">Status</Label>
+          <Select
+            value={draft.status}
+            onValueChange={(next) => setField("status", next as FilingStatus)}
+          >
+            <SelectTrigger id="client-status">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {FILING_STATUSES.map((status) => (
+                <SelectItem key={status} value={status}>
+                  {status}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </FormSection>
 
       <FormSection title="Type & constitution">

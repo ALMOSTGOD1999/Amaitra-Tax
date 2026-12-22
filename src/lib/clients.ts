@@ -5,6 +5,7 @@ import {
   createClient,
   deleteClient,
   getClient,
+  FILING_STATUSES,
   IT_YEARS,
   listClients,
   setClientItInfo,
@@ -13,6 +14,7 @@ import {
   type ClientInput,
   type ClientRecord,
   type ClientUpdateInput,
+  type FilingStatus,
   type ItInfoValues,
   type ItYear,
 } from "@/lib/client-store";
@@ -75,6 +77,13 @@ function optionalAssignedTo(value: unknown): string | null {
   return typeof value === "string" ? value : null;
 }
 
+function filingStatus(value: unknown): FilingStatus {
+  const cleaned = text(value).trim();
+  return (FILING_STATUSES as readonly string[]).includes(cleaned)
+    ? (cleaned as FilingStatus)
+    : "Not started";
+}
+
 function parseClientInput(source: UnknownRecord): ClientInput {
   return {
     fileNo: text(source.fileNo),
@@ -104,6 +113,7 @@ function parseClientInput(source: UnknownRecord): ClientInput {
     mutualFundValue: text(source.mutualFundValue),
     sipMode: text(source.sipMode),
     sipValue: text(source.sipValue),
+    status: filingStatus(source.status),
     assignedTo: optionalAssignedTo(source.assignedTo),
   };
 }
@@ -118,6 +128,7 @@ function parseClientPatch(source: UnknownRecord): ClientUpdateInput {
     }
   }
   if (has("assignedTo")) patch.assignedTo = optionalAssignedTo(source.assignedTo);
+  if (has("status")) patch.status = filingStatus(source.status);
   if (has("banks")) patch.banks = bankAccounts(source.banks);
   if (has("twoWheelers")) patch.twoWheelers = textList(source.twoWheelers);
   if (has("fourWheelers")) patch.fourWheelers = textList(source.fourWheelers);

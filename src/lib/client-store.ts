@@ -25,6 +25,14 @@ export const CONSTITUTIONS = [
 
 export const SIP_MODES = ["MONTHLY", "QUARTERLY", "HALF YEARLY", "YEARLY"] as const;
 
+export const FILING_STATUSES = [
+  "Not started",
+  "In progress",
+  "Needs review",
+  "Ready to file",
+  "Filed",
+] as const;
+
 export const IT_YEARS = [
   "2020-21",
   "2021-22",
@@ -39,6 +47,7 @@ export type ClientType = (typeof CLIENT_TYPES)[number];
 export type Constitution = (typeof CONSTITUTIONS)[number];
 export type SipMode = (typeof SIP_MODES)[number];
 export type ItYear = (typeof IT_YEARS)[number];
+export type FilingStatus = (typeof FILING_STATUSES)[number];
 
 export type BankAccount = {
   bankName: string;
@@ -88,6 +97,7 @@ export type ClientRecord = {
   mutualFundValue: string;
   sipMode: string;
   sipValue: string;
+  status: FilingStatus;
   assignedTo: string | null;
   createdBy: string;
   createdAt: string;
@@ -158,6 +168,14 @@ function normalizeAssignedTo(value: unknown): string | null {
   return trimmed === "" ? null : trimmed;
 }
 
+function normalizeStatus(value: unknown): FilingStatus {
+  const cleaned = cleanText(value).trim();
+  if ((FILING_STATUSES as readonly string[]).includes(cleaned)) {
+    return cleaned as FilingStatus;
+  }
+  return "Not started";
+}
+
 function buildInput(raw: ClientInput, actor?: ClientActor): ClientInput {
   const clientName = cleanText(raw.clientName).trim();
   if (!clientName) {
@@ -202,6 +220,7 @@ function buildInput(raw: ClientInput, actor?: ClientActor): ClientInput {
     mutualFundValue: cleanText(raw.mutualFundValue),
     sipMode,
     sipValue: cleanText(raw.sipValue),
+    status: normalizeStatus(raw.status),
     assignedTo,
   };
 }
@@ -235,6 +254,7 @@ function toInput(record: ClientRecord): ClientInput {
     mutualFundValue: record.mutualFundValue,
     sipMode: record.sipMode,
     sipValue: record.sipValue,
+    status: record.status,
     assignedTo: record.assignedTo,
   };
 }
@@ -266,6 +286,7 @@ function normalizeStoredClient(record: ClientRecord): ClientRecord {
   return {
     ...record,
     otherVehicles: normalizeTextList(record.otherVehicles),
+    status: normalizeStatus(record.status),
   };
 }
 

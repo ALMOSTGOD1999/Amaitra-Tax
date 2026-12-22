@@ -261,6 +261,7 @@ function ClientDatabase({ client }: { client: ClientRecord }) {
           )}
         </section>
         <DetailGroup title="Record details">
+          <DetailItem label="Status" value={client.status} />
           <DetailItem label="Assigned to" value={client.assignedTo ?? "Unassigned"} />
           <DetailItem label="Created by" value={client.createdBy} />
           <DetailItem label="Created at" value={formatTimestamp(client.createdAt)} />

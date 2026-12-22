@@ -50,6 +50,7 @@ function baseInput(overrides: Partial<ClientInput> = {}): ClientInput {
     mutualFundValue: "",
     sipMode: "",
     sipValue: "",
+    status: "Not started",
     assignedTo: null,
     ...overrides,
   };
@@ -203,6 +204,7 @@ describe("client store", () => {
     const [loaded] = await listClients();
     expect(loaded?.clientName).toBe("Ramesh Kumar");
     expect(loaded?.otherVehicles).toEqual([]);
+    expect(loaded?.status).toBe("Not started");
 
     const banks = Array.from({ length: 6 }, (_, index) => ({
       bankName: `Bank ${index + 1}`,
