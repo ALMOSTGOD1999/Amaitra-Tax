@@ -11,7 +11,6 @@ import team09 from "@/assets/team/Suraj Singh Rawat.jpg.jpeg";
 import team10 from "@/assets/team/Mriganka Sarkar.jpg.jpeg";
 import team11 from "@/assets/team/Sanjoy Sarkar.jpg.jpeg";
 import team12 from "@/assets/team/Asim Datta.jpg.jpeg";
-import team14 from "@/assets/team/Bibek Das.jpg.jpeg";
 import team15 from "@/assets/team/Chandan Chakrabarty.jpg.jpeg";
 import team16 from "@/assets/team/Anindya Chandra.jpg.jpeg";
 import team17 from "@/assets/team/Sayan Kumar Das.jpg.jpeg";
@@ -43,7 +42,6 @@ const TEAM: TeamMember[] = [
   { name: "Suraj Singh Rawat", role: "Tax Assistant & Accountant", photo: team09 },
   { name: "Anindya Chandra", role: "Office Management & System", photo: team16 },
   { name: "Kanchan Sanyal", role: "Cashier & Accountant", photo: team02 },
-  { name: "Bibek Das", role: "Accountant", photo: team14 },
   { name: "Chandan Chakrabarty", role: "Accountant", photo: team15 },
   { name: "Soumya Pal", role: "Tax Assistant", photo: team01 },
   { name: "Narayan Dey", role: "Pantry & House Keeping", photo: team18 },
