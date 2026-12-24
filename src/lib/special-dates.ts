@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import type { ClientRecord } from "@/lib/client-store";
+import { business } from "@/lib/site";
 
 export type SpecialDateEntry = {
   clientId: string;
@@ -108,4 +109,44 @@ export function useSpecialDates(clients: ClientRecord[]): SpecialDateEntry[] {
   }, [now]);
 
   return useMemo(() => specialDatesForNextThreeDays(clients, now), [clients, now]);
+}
+
+/**
+ * Normalize a stored mobile number into the digit-only international format
+ * WhatsApp expects for wa.me links (Indian numbers get the 91 country code).
+ * Returns null when the number cannot be trusted enough to dial.
+ */
+export function normalizeWhatsAppNumber(raw: string): string | null {
+  const digits = raw.replace(/\D/g, "");
+  if (digits.length === 10) return `91${digits}`;
+  if (digits.length === 11 && digits.startsWith("0")) return `91${digits.slice(1)}`;
+  if (digits.length === 12 && digits.startsWith("91")) return digits;
+  if (digits.length === 13 && digits.startsWith("091")) return digits.slice(1);
+  if (digits.length >= 12) return digits;
+  return null;
+}
+
+export function specialDayWhatsappMessage(entry: {
+  clientName: string;
+  occasion: SpecialDateEntry["occasion"];
+}): string {
+  const greeting =
+    entry.occasion === "Birthday"
+      ? `Happy Birthday, ${entry.clientName}! 🎂\n\nWishing you a year filled with good health, happiness and success.`
+      : `Happy Anniversary, ${entry.clientName}! 🎉\n\nWishing you many more years of togetherness and joy.`;
+  return `${greeting}\n\nWarm regards,\n${business.name}`;
+}
+
+/**
+ * Build a wa.me link pre-filled with the congratulation template. The link
+ * opens WhatsApp on the sender's own device, so the message is sent from
+ * their personal WhatsApp account after they confirm it.
+ */
+export function specialDayWhatsappHref(
+  entry: { clientName: string; occasion: SpecialDateEntry["occasion"] },
+  mobileNo: string,
+): string | null {
+  const number = normalizeWhatsAppNumber(mobileNo);
+  if (!number) return null;
+  return `https://wa.me/${number}?text=${encodeURIComponent(specialDayWhatsappMessage(entry))}`;
 }
